@@ -147,7 +147,7 @@ const menuOptions = computed(() => [
             }
         ),
         key: "user",
-        show: showUserSystem.value && !isTelegram.value
+        show: showUserSystem.value && !isTelegram.value && !!userSettings.value.user_email
     },
     {
         label: () => h(
@@ -179,24 +179,6 @@ const menuOptions = computed(() => [
                 text: true,
                 size: "small",
                 style: "width: 100%",
-                onClick: () => { toggleDark(); showMobileMenu.value = false; }
-            },
-            {
-                default: () => isDark.value ? t('light') : t('dark'),
-                icon: () => h(
-                    NIcon, { component: isDark.value ? LightModeFilled : DarkModeFilled }
-                )
-            }
-        ),
-        key: "theme"
-    },
-    {
-        label: () => h(
-            NButton,
-            {
-                text: true,
-                size: "small",
-                style: "width: 100%",
                 tag: "a",
                 target: "_blank",
                 href: openSettings.value?.statusUrl,
@@ -210,6 +192,14 @@ const menuOptions = computed(() => [
         key: "status"
     }
 ]);
+
+const goAuth = async (tab) => {
+    await router.push({
+        path: getRouterPathWithLang("/user", locale.value),
+        query: { tab },
+    });
+    showMobileMenu.value = false;
+};
 
 useHead({
     title: () => openSettings.value.title || t('title'),
@@ -257,36 +247,21 @@ onMounted(async () => {
                 </div>
             </template>
             <template #extra>
-                <n-space align="center" class="header-extra">
+                <n-space align="center" :size="10" class="header-extra">
                     <n-menu v-if="!isMobile" mode="horizontal" :options="menuOptions" responsive />
-                    <n-button v-else :text="true" @click="showMobileMenu = !showMobileMenu">
+                    <template v-if="!isMobile && !isTelegram && !userSettings.user_email">
+                        <n-button size="small" secondary @click="goAuth('signin')">
+                            登录
+                        </n-button>
+                        <n-button size="small" type="primary" @click="goAuth('signup')">
+                            注册
+                        </n-button>
+                    </template>
+                    <n-button v-if="isMobile" :text="true" @click="showMobileMenu = !showMobileMenu">
                         <template #icon>
                             <n-icon :component="MenuFilled" />
                         </template>
                         {{ t('menu') }}
-                    </n-button>
-                    <n-dropdown v-if="!isMobile" :options="languageOptions" @select="changeLocale" trigger="click" class="header-locale-dropdown">
-                        <n-button text size="small" class="header-locale-button" style="padding: 0 10px;">
-                            <template #icon>
-                                <n-icon :component="Language" />
-                            </template>
-                            {{ currentLocaleLabel }}
-                            <n-icon :component="KeyboardArrowDownOutlined" style="margin-inline-start: 4px;" />
-                        </n-button>
-                    </n-dropdown>
-                    <n-button
-                        v-if="!isMobile && showGithubForCurrentUser"
-                        text
-                        size="small"
-                        class="header-version-button"
-                        tag="a"
-                        target="_blank"
-                        href="https://github.com/dreamhunter2333/cloudflare_temp_email"
-                    >
-                        <template #icon>
-                            <n-icon :component="GithubAlt" />
-                        </template>
-                        {{ version || 'Github' }}
                     </n-button>
                 </n-space>
             </template>
@@ -294,25 +269,13 @@ onMounted(async () => {
         <n-drawer v-model:show="showMobileMenu" placement="top" style="height: 100vh;">
             <n-drawer-content :title="t('menu')" closable>
                 <n-menu :options="menuOptions" />
-                <div class="mobile-menu-actions">
-                    <n-dropdown :options="languageOptions" @select="changeLocale" trigger="click" class="header-locale-dropdown">
-                        <button type="button" class="mobile-menu-utility-button">
-                            <n-icon :component="Language" />
-                            <span class="mobile-menu-action-label">{{ currentLocaleLabel }}</span>
-                            <n-icon :component="KeyboardArrowDownOutlined" class="mobile-menu-action-arrow" />
-                        </button>
-                    </n-dropdown>
-                    <a
-                        v-if="showGithubForCurrentUser"
-                        class="mobile-menu-utility-button"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        href="https://github.com/dreamhunter2333/cloudflare_temp_email"
-                    >
-                        <n-icon :component="GithubAlt" />
-                        <span class="mobile-menu-action-label">{{ version || 'Github' }}</span>
-                        <n-icon :component="OpenInNewOutlined" class="mobile-menu-action-arrow" />
-                    </a>
+                <div v-if="!isTelegram && !userSettings.user_email" class="mobile-menu-actions">
+                    <n-button block secondary @click="goAuth('signin')">
+                        登录
+                    </n-button>
+                    <n-button block type="primary" @click="goAuth('signup')">
+                        注册
+                    </n-button>
                 </div>
             </n-drawer-content>
         </n-drawer>

@@ -1,6 +1,7 @@
 <script setup>
 import { useMessage } from 'naive-ui'
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
+import { useRoute } from 'vue-router';
 import { useScopedI18n } from '@/i18n/app'
 import { KeyFilled } from '@vicons/material'
 
@@ -19,7 +20,14 @@ const message = useMessage();
 
 const { t } = useScopedI18n('views.user.UserLogin')
 
-const tabValue = ref("signin");
+const route = useRoute();
+const tabValue = ref(route.query.tab === "signup" ? "signup" : "signin");
+
+watch(() => route.query.tab, (val) => {
+    if (val === "signup" || val === "signin") {
+        tabValue.value = val;
+    }
+});
 const showModal = ref(false);
 const user = ref({
     email: "",
@@ -191,7 +199,7 @@ onMounted(async () => {
                             @keyup.enter="emailLogin" />
                     </n-form-item-row>
                     <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableGlobalTurnstileCheck" v-model:value="loginCfToken" />
-                    <n-button @click="emailLogin" type="primary" block secondary strong>
+                    <n-button @click="emailLogin" type="primary" block strong>
                         {{ t('login') }}
                     </n-button>
                     <n-button @click="showModal = true" type="info" quaternary size="tiny">
@@ -235,7 +243,7 @@ onMounted(async () => {
                     </n-form-item-row>
                     <Turnstile ref="signupTurnstileRef" v-if="!userOpenSettings.enableMailVerify" v-model:value="signupCfToken" />
                 </n-form>
-                <n-button @click="emailSignup" type="primary" block secondary strong>
+                <n-button @click="emailSignup" type="primary" block strong>
                     {{ t('register') }}
                 </n-button>
             </n-tab-pane>
