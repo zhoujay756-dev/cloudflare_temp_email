@@ -39,18 +39,18 @@ onMounted(async () => {
         <n-card :bordered="false" embedded v-if="!settings.fetched">
             <n-skeleton style="height: 50vh" />
         </n-card>
-        <div v-else-if="settings.address">
-            <n-alert type="info" :show-icon="false" :bordered="false">
-                <AddressSelect>
-                    <template #actions>
-                        <n-button class="address-manage" size="small" tertiary type="primary"
-                            @click="showAddressManage = true">
+        <div v-else-if="settings.address" class="address-toolbar">
+            <AddressSelect size="medium">
+                <template #actions>
+                    <n-button class="address-manage" size="medium" secondary
+                        @click="showAddressManage = true">
+                        <template #icon>
                             <n-icon :component="ExchangeAlt" />
-                            {{ t('addressManage') }}
-                        </n-button>
-                    </template>
-                </AddressSelect>
-            </n-alert>
+                        </template>
+                        {{ t('addressManage') }}
+                    </n-button>
+                </template>
+            </AddressSelect>
         </div>
         <div v-else-if="isTelegram">
             <TelegramAddress />
@@ -61,13 +61,13 @@ onMounted(async () => {
             </n-card>
         </div>
         <div v-else class="center">
-            <n-card :bordered="false" embedded style="max-width: 600px;">
+            <n-card :bordered="true" class="auth-card">
                 <n-alert v-if="jwt" type="warning" :show-icon="false" :bordered="false" closable>
                     <span>{{ t('fetchAddressError') }}</span>
                 </n-alert>
                 <Login />
                 <n-divider v-if="showUserSystem" />
-                <n-button v-if="showUserSystem" @click="onUserLogin" type="primary" block secondary strong>
+                <n-button v-if="showUserSystem" @click="onUserLogin" block secondary strong>
                     <template #icon>
                         <n-icon :component="User" />
                     </template>
@@ -87,14 +87,27 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.n-alert {
-    margin-top: 10px;
-    margin-bottom: 10px;
-    text-align: center;
+.address-toolbar {
+    background: var(--minimal-surface);
+    border: 1px solid var(--minimal-border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--minimal-shadow-sm);
 }
 
-.n-card {
-    margin-top: 10px;
+.auth-card {
+    max-width: 440px;
+    width: 100%;
+    border-radius: 14px !important;
+    box-shadow: var(--minimal-shadow-md) !important;
+    padding: 4px 2px;
+}
+
+.n-alert {
+    margin-top: 8px;
+    margin-bottom: 12px;
+    text-align: center;
 }
 
 .center {
@@ -102,7 +115,7 @@ onMounted(async () => {
     text-align: start;
     place-items: center;
     justify-content: center;
-    margin: 20px;
+    margin: 36px 0;
 }
 
 .address-manage {
@@ -110,4 +123,13 @@ onMounted(async () => {
     white-space: nowrap;
 }
 
+@media (max-width: 640px) {
+    .center {
+        margin: 16px 0;
+    }
+
+    .address-toolbar {
+        padding: 10px 12px;
+    }
+}
 </style>

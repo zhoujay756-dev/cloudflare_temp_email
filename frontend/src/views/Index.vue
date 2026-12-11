@@ -114,17 +114,18 @@ onMounted(() => {
     </div>
     <div v-else>
       <AddressBar />
-      <n-tabs v-if="settings.address" type="card" v-model:value="indexTab" :placement="globalTabplacement">
-        <template #prefix v-if="!isMobile">
-          <n-button @click="useSimpleIndex = true" tertiary size="small">
-            <template #icon>
-              <n-icon>
-                <FullscreenExitOutlined />
-              </n-icon>
-            </template>
-            {{ t('enterSimpleMode') }}
-          </n-button>
-        </template>
+      <div v-if="settings.address" class="inbox-surface">
+        <n-tabs type="line" animated v-model:value="indexTab" :placement="globalTabplacement">
+          <template #suffix v-if="!isMobile">
+            <n-button @click="useSimpleIndex = true" quaternary size="small" class="simple-mode-btn">
+              <template #icon>
+                <n-icon>
+                  <FullscreenExitOutlined />
+                </n-icon>
+              </template>
+              {{ t('enterSimpleMode') }}
+            </n-button>
+          </template>
         <n-tab-pane name="mailbox" :tab="t('inbox')">
           <div v-if="showMailIdQuery" style="margin-bottom: 10px;">
             <n-input-group>
@@ -166,6 +167,27 @@ onMounted(() => {
           <About />
         </n-tab-pane>
       </n-tabs>
+      </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.inbox-surface {
+  background: var(--minimal-surface);
+  border: 1px solid var(--minimal-border);
+  border-radius: 12px;
+  padding: 6px 18px 18px;
+  box-shadow: var(--minimal-shadow-sm);
+}
+
+.simple-mode-btn {
+  color: var(--minimal-text-muted);
+}
+
+@media (max-width: 640px) {
+  .inbox-surface {
+    padding: 4px 10px 12px;
+  }
+}
+</style>

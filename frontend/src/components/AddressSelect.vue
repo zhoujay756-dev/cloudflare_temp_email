@@ -221,27 +221,43 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
 </script>
 
 <template>
-    <n-flex class="address-row" align="center" justify="center" :wrap="true">
+    <div class="address-row">
         <n-select v-model:value="addressValue" :options="addressOptions" :size="size" :render-label="renderLabel" filterable
             :loading="addressLoading" :placeholder="formatAddressLabel(settings.address) || t('selectMailbox')" @update:value="onAddressChange"
             class="address-select" />
-        <slot name="actions" />
-        <n-button v-if="showCopy" class="address-copy" @click="copy" :size="size" tertiary type="primary">
-            <n-icon :component="Copy" /> {{ t('copy') }}
-        </n-button>
-    </n-flex>
+        <div class="address-actions">
+            <slot name="actions" />
+            <n-button v-if="showCopy" class="address-copy" @click="copy" :size="size" type="primary">
+                <template #icon>
+                    <n-icon :component="Copy" />
+                </template>
+                {{ t('copy') }}
+            </n-button>
+        </div>
+    </div>
 </template>
 
 <style scoped>
 .address-row {
     width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
 .address-select {
-    min-width: 220px;
-    max-width: 420px;
-    flex: 1 1 220px;
+    min-width: 240px;
+    max-width: 460px;
+    flex: 1 1 240px;
+}
+
+.address-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
 }
 
 .address-copy {

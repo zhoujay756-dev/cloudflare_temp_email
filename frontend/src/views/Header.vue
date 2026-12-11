@@ -246,7 +246,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div>
+    <header class="minimal-header">
         <n-page-header>
             <template #title>
                 <h3>{{ openSettings.title || t('title') }}</h3>
@@ -327,12 +327,31 @@ onMounted(async () => {
                 </n-button>
             </template>
         </n-modal>
-    </div>
+    </header>
 </template>
 
 <style scoped>
+.minimal-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--minimal-header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--minimal-border);
+    padding: 10px 0;
+}
+
 .header-logo {
-    margin-inline-start: 10px;
+    margin-inline-start: 0;
+    border-radius: 8px;
+    filter: grayscale(100%) contrast(1.15);
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.header-logo:hover {
+    opacity: 0.8;
 }
 
 :deep(.n-page-header) {
@@ -352,6 +371,11 @@ onMounted(async () => {
 }
 
 :deep(.n-page-header__title h3) {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--minimal-text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

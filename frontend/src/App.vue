@@ -27,7 +27,159 @@ const localeConfig = computed(() => getNaiveLocaleConfig(isSupportedLocale(local
 const direction = computed(() => getLocaleDirection(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
 const rtlConfig = computed(() => direction.value === 'rtl' ? naiveRtl : undefined)
 const ARABIC_FONT_FAMILY = "'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif"
-const themeOverrides = computed(() => direction.value === 'rtl' ? { common: { fontFamily: ARABIC_FONT_FAMILY } } : undefined)
+const BASE_FONT_FAMILY = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif"
+
+const themeOverrides = computed(() => {
+  const fontFamily = direction.value === 'rtl' ? ARABIC_FONT_FAMILY : BASE_FONT_FAMILY
+  if (isDark.value) {
+    return {
+      common: {
+        fontFamily,
+        primaryColor: '#fafafa',
+        primaryColorHover: '#e4e4e7',
+        primaryColorPressed: '#d4d4d8',
+        primaryColorSuppl: '#a1a1aa',
+        infoColor: '#e4e4e7',
+        infoColorHover: '#ffffff',
+        infoColorPressed: '#d4d4d8',
+        infoColorSuppl: '#a1a1aa',
+        successColor: '#e4e4e7',
+        successColorHover: '#ffffff',
+        successColorPressed: '#d4d4d8',
+        bodyColor: '#09090b',
+        cardColor: '#111113',
+        modalColor: '#111113',
+        popoverColor: '#18181b',
+        tableColor: '#111113',
+        inputColor: '#111113',
+        borderColor: '#27272a',
+        dividerColor: '#27272a',
+        hoverColor: '#18181b',
+        borderRadius: '8px',
+        borderRadiusSmall: '6px',
+      },
+      Button: {
+        borderRadiusMedium: '8px',
+        borderRadiusSmall: '7px',
+        fontWeight: '500',
+        textColorPrimary: '#09090b',
+        textColorHoverPrimary: '#09090b',
+        textColorPressedPrimary: '#09090b',
+        textColorFocusPrimary: '#09090b',
+      },
+      Card: {
+        borderRadius: '12px',
+        borderColor: '#27272a',
+        color: '#111113',
+        colorEmbedded: '#111113',
+      },
+      Tabs: {
+        barColor: '#fafafa',
+        tabTextColorActiveLine: '#fafafa',
+        tabTextColorHoverLine: '#e4e4e7',
+        tabTextColorLine: '#a1a1aa',
+        tabFontWeightActive: '600',
+      },
+      Alert: {
+        colorInfo: '#18181b',
+        borderInfo: '1px solid #27272a',
+        titleTextColorInfo: '#fafafa',
+        contentTextColorInfo: '#d4d4d8',
+      },
+      Input: {
+        borderRadius: '8px',
+        border: '1px solid #27272a',
+        borderHover: '1px solid #52525b',
+        borderFocus: '1px solid #fafafa',
+        boxShadowFocus: '0 0 0 2px rgba(250, 250, 250, 0.12)',
+      },
+      Select: {
+        peers: {
+          InternalSelection: {
+            borderRadius: '8px',
+            border: '1px solid #27272a',
+            borderHover: '1px solid #52525b',
+            borderFocus: '1px solid #fafafa',
+            borderActive: '1px solid #fafafa',
+          },
+        },
+      },
+    }
+  }
+  return {
+    common: {
+      fontFamily,
+      primaryColor: '#18181b',
+      primaryColorHover: '#27272a',
+      primaryColorPressed: '#09090b',
+      primaryColorSuppl: '#3f3f46',
+      infoColor: '#27272a',
+      infoColorHover: '#3f3f46',
+      infoColorPressed: '#18181b',
+      infoColorSuppl: '#52525b',
+      successColor: '#18181b',
+      successColorHover: '#27272a',
+      successColorPressed: '#09090b',
+      bodyColor: '#fafafa',
+      cardColor: '#ffffff',
+      modalColor: '#ffffff',
+      popoverColor: '#ffffff',
+      tableColor: '#ffffff',
+      inputColor: '#ffffff',
+      borderColor: '#e4e4e7',
+      dividerColor: '#e4e4e7',
+      hoverColor: '#f4f4f5',
+      borderRadius: '8px',
+      borderRadiusSmall: '6px',
+    },
+    Button: {
+      borderRadiusMedium: '8px',
+      borderRadiusSmall: '7px',
+      fontWeight: '500',
+      textColorPrimary: '#ffffff',
+      textColorHoverPrimary: '#ffffff',
+      textColorPressedPrimary: '#ffffff',
+      textColorFocusPrimary: '#ffffff',
+    },
+    Card: {
+      borderRadius: '12px',
+      borderColor: '#e4e4e7',
+      color: '#ffffff',
+      colorEmbedded: '#ffffff',
+    },
+    Tabs: {
+      barColor: '#18181b',
+      tabTextColorActiveLine: '#09090b',
+      tabTextColorHoverLine: '#18181b',
+      tabTextColorLine: '#71717a',
+      tabFontWeightActive: '600',
+    },
+    Alert: {
+      colorInfo: '#f4f4f5',
+      borderInfo: '1px solid #e4e4e7',
+      titleTextColorInfo: '#09090b',
+      contentTextColorInfo: '#3f3f46',
+    },
+    Input: {
+      borderRadius: '8px',
+      border: '1px solid #e4e4e7',
+      borderHover: '1px solid #a1a1aa',
+      borderFocus: '1px solid #18181b',
+      boxShadowFocus: '0 0 0 2px rgba(24, 24, 27, 0.08)',
+    },
+    Select: {
+      peers: {
+        InternalSelection: {
+          borderRadius: '8px',
+          border: '1px solid #e4e4e7',
+          borderHover: '1px solid #a1a1aa',
+          borderFocus: '1px solid #18181b',
+          borderActive: '1px solid #18181b',
+        },
+      },
+    },
+  }
+})
 const isMobile = useIsMobile()
 const showSideMargin = computed(() => !isMobile.value && useSideMargin.value);
 const showAd = computed(() => !isMobile.value && adClient && adSlot);
@@ -37,6 +189,7 @@ watchEffect(() => {
   if (typeof document === 'undefined') return
   document.documentElement.lang = isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE
   document.documentElement.dir = direction.value
+  document.documentElement.classList.toggle('minimal-dark', !!isDark.value)
 })
 
 if (showAd.value) {
@@ -109,13 +262,13 @@ onMounted(async () => {
             </n-gi>
             <n-gi :span="!showSideMargin ? gridMaxCols : (gridMaxCols - 2)">
               <div class="main">
-                <n-space vertical>
-                  <n-layout style="min-height: 80vh;">
-                    <Header />
+                <div class="app-shell">
+                  <Header />
+                  <main class="app-content">
                     <router-view></router-view>
-                  </n-layout>
+                  </main>
                   <Footer />
-                </n-space>
+                </div>
               </div>
             </n-gi>
             <n-gi v-if="showSideMargin" span="1">
@@ -157,23 +310,41 @@ html:lang(ar) body {
 
 <style scoped>
 .side {
-  height: 100vh;
+  min-height: 100vh;
 }
 
 .main {
-  height: 100vh;
-  text-align: center;
+  min-height: 100vh;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+  text-align: start;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-content {
+  flex: 1 0 auto;
+  padding-top: 20px;
+  padding-bottom: 32px;
 }
 
 .n-grid {
-  height: 100%;
+  min-height: 100vh;
 }
 
-.n-gi {
-  height: 100%;
-}
+@media (max-width: 640px) {
+  .main {
+    padding: 0 12px;
+  }
 
-.n-space {
-  height: 100%;
+  .app-content {
+    padding-top: 12px;
+    padding-bottom: 20px;
+  }
 }
 </style>

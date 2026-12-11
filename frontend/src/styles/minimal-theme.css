@@ -1,0 +1,76 @@
+/* Minimal Monochrome Theme (Vercel / Resend inspired) */
+
+:root {
+  --minimal-bg: #fafafa;
+  --minimal-surface: #ffffff;
+  --minimal-surface-muted: #f4f4f5;
+  --minimal-border: #e4e4e7;
+  --minimal-border-strong: #d4d4d8;
+  --minimal-text: #09090b;
+  --minimal-text-muted: #71717a;
+  --minimal-shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.04);
+  --minimal-shadow-md: 0 4px 16px rgba(9, 9, 11, 0.06);
+  --minimal-header-bg: rgba(250, 250, 250, 0.82);
+}
+
+html.minimal-dark {
+  --minimal-bg: #09090b;
+  --minimal-surface: #111113;
+  --minimal-surface-muted: #18181b;
+  --minimal-border: #27272a;
+  --minimal-border-strong: #3f3f46;
+  --minimal-text: #fafafa;
+  --minimal-text-muted: #a1a1aa;
+  --minimal-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --minimal-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --minimal-header-bg: rgba(9, 9, 11, 0.82);
+}
+
+html,
+body {
+  background-color: var(--minimal-bg) !important;
+  color: var(--minimal-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Remove harsh layout backgrounds so cards float cleanly on the canvas */
+.n-layout,
+.n-layout-scroll-container {
+  background-color: transparent !important;
+}
+
+/* Subtle refined card borders */
+.n-card {
+  border: 1px solid var(--minimal-border);
+  box-shadow: var(--minimal-shadow-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Monochrome restraint for modals and popovers */
+.n-modal.n-card,
+.n-dialog.n-modal {
+  border: 1px solid var(--minimal-border);
+  box-shadow: var(--minimal-shadow-md);
+  border-radius: 14px !important;
+}
+
+/* Clean custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--minimal-border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--minimal-text-muted);
+}
