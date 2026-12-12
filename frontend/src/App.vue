@@ -3,6 +3,7 @@ import {
   darkTheme,
 } from 'naive-ui'
 import { computed, onMounted, watchEffect } from 'vue'
+import { useRoute } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { useI18n } from 'vue-i18n'
 import { useGlobalState } from './store'
@@ -22,7 +23,9 @@ const {
 const adClient = APP_CONFIG.GOOGLE_AD_CLIENT;
 const adSlot = APP_CONFIG.GOOGLE_AD_SLOT;
 const { locale } = useI18n({ useScope: 'global' });
-const theme = computed(() => isDark.value ? darkTheme : null)
+const route = useRoute();
+const isStandalonePage = computed(() => !!route.meta?.standalone);
+const theme = computed(() => (isDark.value && !isStandalonePage.value) ? darkTheme : null)
 const localeConfig = computed(() => getNaiveLocaleConfig(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
 const direction = computed(() => getLocaleDirection(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
 const rtlConfig = computed(() => direction.value === 'rtl' ? naiveRtl : undefined)
@@ -189,7 +192,7 @@ watchEffect(() => {
   if (typeof document === 'undefined') return
   document.documentElement.lang = isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE
   document.documentElement.dir = direction.value
-  document.documentElement.classList.toggle('minimal-dark', !!isDark.value)
+  document.documentElement.classList.toggle('minimal-dark', !!isDark.value && !isStandalonePage.value)
 })
 
 if (showAd.value) {
@@ -203,10 +206,13 @@ if (showAd.value) {
 }
 
 onMounted(async () => {
-  try {
-    await api.getUserSettings();
-  } catch (error) {
-    console.error(error);
+  const isCodePath = typeof window !== 'undefined' && /\/code\/?$/.test(window.location.pathname);
+  if (!isStandalonePage.value && !isCodePath) {
+    try {
+      await api.getUserSettings();
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   const token = APP_CONFIG.CF_WEB_ANALY_TOKEN;
@@ -253,7 +259,8 @@ onMounted(async () => {
     <n-spin description="loading..." :show="loading">
       <n-notification-provider container-style="margin-top: 60px;">
         <n-message-provider container-style="margin-top: 20px;">
-          <n-grid x-gap="12" :cols="gridMaxCols">
+          <router-view v-if="isStandalonePage"></router-view>
+          <n-grid v-else x-gap="12" :cols="gridMaxCols">
             <n-gi v-if="showSideMargin" span="1">
               <div class="side" v-if="showAd">
                 <ins class="adsbygoogle" style="display:block" :data-ad-client="adClient" :data-ad-slot="adSlot"

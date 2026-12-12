@@ -43,6 +43,12 @@ const router = createRouter({
             component: () => import('../views/Admin.vue')
         },
         {
+            path: '/code',
+            alias: '/:lang/code',
+            component: () => import('../views/CodeExtractor.vue'),
+            meta: { standalone: true }
+        },
+        {
             path: '/telegram_mail',
             alias: '/:lang/telegram_mail',
             component: () => import('../views/telegram/Mail.vue')
